@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Investment Network Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --color-cyber-blue: #00d4ff;
+            --color-cyber-purple: #9d4edd;
+            --color-cyber-pink: #ff006e;
+            --color-cyber-green: #06ffa5;
+            --color-cyber-yellow: #ffbe0b;
+            --color-dark-bg: #0a0e27;
+            --color-dark-surface: #131a35;
+            --color-dark-card: #1a2340;
+            --color-text-primary: #e0e7ff;
+            --color-text-secondary: #94a3b8;
+            --color-text-dim: #64748b;
+            --color-border: rgba(0, 212, 255, 0.2);
+            --color-glow: rgba(0, 212, 255, 0.5);
+            --gradient-cyber: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-neon: linear-gradient(135deg, #00d4ff 0%, #9d4edd 50%, #ff006e 100%);
+            --shadow-glow: 0 0 20px rgba(0, 212, 255, 0.3);
+            --shadow-glow-strong: 0 0 30px rgba(0, 212, 255, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Rajdhani', -apple-system, sans-serif;
+            background: var(--color-dark-bg);
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(157, 78, 221, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(0deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .dashboard {
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            margin-bottom: 32px;
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(157, 78, 221, 0.1) 100%);
+            border-radius: 16px;
+            border: 1px solid var(--color-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            margin-bottom: 12px;
+            font-weight: 900;
+            background: var(--gradient-neon);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: 1.1rem;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding: 8px;
+            background: var(--color-dark-surface);
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Orbitron', sans-serif;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab:hover {
+            color: var(--color-cyber-blue);
+            border-color: var(--color-cyber-blue);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .tab:hover::before {
+            left: 100%;
+        }
+
+        .tab.active {
+            color: var(--color-text-primary);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(157, 78, 221, 0.2) 100%);
+            border-color: var(--color-cyber-blue);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            gap: var(--space-16);
+            margin-bottom: var(--space-16);
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        .card {
+            background: var(--color-dark-card);
+            background-image: linear-gradient(135deg, rgba(0, 212, 255, 0.05) 0%, transparent 100%);
+            border-radius: 16px;
+            border: 1px solid var(--color-border);
+            padding: 24px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-neon);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-glow);
+            border-color: var(--color-cyber-blue);
+            transform: translateY(-2px);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-16);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            background: var(--gradient-neon);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid;
+        }
+
+        .badge-primary {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--color-cyber-blue);
+            border-color: var(--color-cyber-blue);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .badge-warning {
+            background: rgba(255, 190, 11, 0.2);
+            color: var(--color-cyber-yellow);
+            border-color: var(--color-cyber-yellow);
+            box-shadow: 0 0 10px rgba(255, 190, 11, 0.3);
+        }
+
+        .badge-success {
+            background: rgba(6, 255, 165, 0.2);
+            color: var(--color-cyber-green);
+            border-color: var(--color-cyber-green);
+            box-shadow: 0 0 10px rgba(6, 255, 165, 0.3);
+        }
+
+        .badge-danger {
+            background: rgba(255, 0, 110, 0.2);
+            color: var(--color-cyber-pink);
+            border-color: var(--color-cyber-pink);
+            box-shadow: 0 0 10px rgba(255, 0, 110, 0.3);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .stat-row:hover {
+            padding-left: 8px;
+            border-left: 2px solid var(--color-cyber-blue);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--color-cyber-blue);
+        }
+
+        .network-container {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--color-card-border);
+            padding: var(--space-20);
+            margin-bottom: var(--space-16);
+            min-height: 600px;
+        }
+
+        #network-graph {
+            width: 100%;
+            height: 600px;
+            background: var(--color-background);
+            border-radius: var(--radius-base);
+        }
+
+        .company-node {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .company-node:hover {
+            filter: brightness(1.2);
+        }
+
+        .connection-line {
+            stroke: var(--color-border);
+            stroke-width: 2;
+        }
+
+        .connection-line.strong {
+            stroke-width: 4;
+            stroke: var(--color-primary);
+        }
+
+        .alert {
+            background: linear-gradient(135deg, rgba(255, 190, 11, 0.1) 0%, rgba(255, 0, 110, 0.1) 100%);
+            border: 1px solid var(--color-cyber-yellow);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+            box-shadow: 0 0 20px rgba(255, 190, 11, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--gradient-neon);
+        }
+
+        .metric-big {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            background: var(--gradient-neon);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: var(--space-20);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: var(--space-16);
+            padding-left: var(--space-20);
+            border-left: 2px solid var(--color-border);
+        }
+
+        .timeline-item:last-child {
+            border-left-color: transparent;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -7px;
+            top: 4px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--color-cyber-blue);
+            box-shadow: 0 0 15px var(--color-cyber-blue);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px var(--color-cyber-blue); }
+            50% { transform: scale(1.2); box-shadow: 0 0 25px var(--color-cyber-blue); }
+        }
+
+        .timeline-date {
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .timeline-content {
+            font-size: 0.95rem;
+        }
+
+        .dependency-bar {
+            background: rgba(0, 212, 255, 0.1);
+            height: 32px;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            margin: 12px 0;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .dependency-fill {
+            height: 100%;
+            background: var(--gradient-neon);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            position: relative;
+            overflow: hidden;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .dependency-fill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: slide 2s ease-in-out infinite;
+        }
+
+        @keyframes slide {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 16px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        th {
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--color-cyber-blue);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        tbody tr {
+            transition: all 0.3s;
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
+        }
+
+        .highlight {
+            background: var(--color-bg-2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            #network-graph {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header>
+            <h1>🤖 AI Investment Network</h1>
+            <p class="subtitle">Investment relationships between major tech companies and AI startups</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('overview')">Overview</button>
+            <button class="tab" onclick="switchTab('network')">Network</button>
+            <button class="tab" onclick="switchTab('dependencies')">Dependencies</button>
+            <button class="tab" onclick="switchTab('deals')">Key Deals</button>
+        </div>
+
+        <div id="overview" class="tab-content active">
+            <div class="alert">
+                📊 <strong>Current State (November 2025):</strong> The AI investment ecosystem has reached unprecedented scale with over $1.5T in total capital commitments. OpenAI leads with $500B valuation and ~$1.09T in long-term infrastructure contracts (2025-2035). Anthropic surged from $18B to $350B valuation in one year. Major tech companies are competing aggressively for AI dominance through strategic investments and partnerships.
+            </div>
+
+            <div class="infographic">
+                <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem; margin-bottom: 24px; color: var(--color-cyber-blue);">📊 KEY ECOSYSTEM METRICS</h3>
+                
+                <div class="infographic-row">
+                    <div class="infographic-icon">💰</div>
+                    <div class="infographic-content">
+                        <div class="infographic-title">Total AI Investment Volume</div>
+                        <div class="infographic-value">$1.5+ Trillion</div>
+                        <div style="color: var(--color-text-secondary); font-size: 0.9rem;">Microsoft, Oracle, Nvidia, AMD, Google, Amazon (2023-2025)</div>
+                    </div>
+                </div>
+
+                <div class="infographic-row">
+                    <div class="infographic-icon">🔄</div>
+                    <div class="infographic-content">
+                        <div class="infographic-title">Circulating Capital Flow</div>
+                        <div class="infographic-value">$600B+/year</div>
+                        <div style="color: var(--color-text-secondary); font-size: 0.9rem;">Oracle <span class="data-flow-arrow">→</span> Nvidia <span class="data-flow-arrow">→</span> OpenAI <span class="data-flow-arrow">→</span> Microsoft</div>
+                    </div>
+                </div>
+
+                <div class="infographic-row">
+                    <div class="infographic-icon">📈</div>
+                    <div class="infographic-content">
+                        <div class="infographic-title">AI Company Valuation Growth (2024-2025)</div>
+                        <div class="infographic-value">+450%</div>
+                        <div style="color: var(--color-text-secondary); font-size: 0.9rem;">OpenAI: $80B → $500B | Anthropic: $18B → $350B</div>
+                    </div>
+                </div>
+
+                <div class="infographic-row">
+                    <div class="infographic-icon">⚡</div>
+                    <div class="infographic-content">
+                        <div class="infographic-title">Infrastructure Capacity</div>
+                        <div class="infographic-value">16+ GW</div>
+                        <div style="color: var(--color-text-secondary); font-size: 0.9rem;">OpenAI: 10 GW (Nvidia) + 6 GW (AMD) | Anthropic: ~3 GW (Google TPU)</div>
+                    </div>
+                </div>
+
+                <div class="infographic-row">
+                    <div class="infographic-icon">🎯</div>
+                    <div class="infographic-content">
+                        <div class="infographic-title">Nvidia Market Dominance</div>
+                        <div class="infographic-value">~90%</div>
+                        <div style="color: var(--color-text-secondary); font-size: 0.9rem;">AI chip market share | Margin: 78% | Contracts: $140B+</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">OpenAI</div>
+                        <span class="badge badge-primary">AI Leader</span>
+                    </div>
+                    <div class="metric-big">$500B</div>
+                    <div class="stat-label">Company Valuation (2025)</div>
+                    <div style="margin-top: 16px;">
+                        <div class="stat-row">
+                            <span class="stat-label">Microsoft Stake</span>
+                            <span class="stat-value">27%</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">MS Stake Value</span>
+                            <span class="stat-value">$135B</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">MS Investment</span>
+                            <span class="stat-value">$13.8B</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Quarterly Loss</span>
+                            <span class="stat-value text-danger">-$11.5B</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Anthropic</div>
+                        <span class="badge badge-success">Rapid Growth</span>
+                    </div>
+                    <div class="metric-big">$183B</div>
+                    <div class="stat-label">Post-Series F Valuation</div>
+                    <div style="margin-top: 16px;">
+                        <div class="stat-row">
+                            <span class="stat-label">Amazon Investment</span>
+                            <span class="stat-value">$8B</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Google Investment</span>
+                            <span class="stat-value">$3B</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Series F (2025)</span>
+                            <span class="stat-value">$13B</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Amazon Profit</span>
+                            <span class="stat-value">$9.5B</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Oracle</div>
+                        <span class="badge badge-warning">Infrastructure</span>
+                    </div>
+                    <div class="metric-big">$300B</div>
+                    <div class="stat-label">OpenAI Contract (5 years)</div>
+                    <div style="margin-top: 16px;">
+                        <div class="stat-row">
+                            <span class="stat-label">Annual Payment</span>
+                            <span class="stat-value">$60B</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Contract Start</span>
+                            <span class="stat-value">2027</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">RPO Increase</span>
+                            <span class="stat-value">+$317B</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Stock Jump (1 day)</span>
+                            <span class="stat-value">+43%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Nvidia — Chip King</div>
+                        <span class="badge badge-primary">78% margin</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">OpenAI Investment</span>
+                        <span class="stat-value">up to $100B</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">OpenAI Supply</span>
+                        <span class="stat-value">10 GW capacity</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Oracle Contract</span>
+                        <span class="stat-value">2M GB200 chips</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Contract Value</span>
+                        <span class="stat-value">~$40B</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">AI Chip Market Share</span>
+                        <span class="stat-value">~90%</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">AMD — Nvidia Challenger</div>
+                        <span class="badge badge-success">Rising Player</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">OpenAI Contract</span>
+                        <span class="stat-value">6 GW capacity</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">First Delivery</span>
+                        <span class="stat-value">1 GW in H2 2026</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Warrant for OpenAI</span>
+                        <span class="stat-value">160M shares (~10%)</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Expected Revenue</span>
+                        <span class="stat-value">Tens of billions</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Stock Jump (announcement)</span>
+                        <span class="stat-value">+20%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">OpenAI Ownership Structure (2025)</div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Shareholder</th>
+                            <th>Stake</th>
+                            <th>Value</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Microsoft</td>
+                            <td><strong>27%</strong></td>
+                            <td>$135B</td>
+                            <td>Invested $13.8B, exclusive IP rights until 2032</td>
+                        </tr>
+                        <tr>
+                            <td>OpenAI Foundation (non-profit)</td>
+                            <td><strong>26%</strong></td>
+                            <td>$130B</td>
+                            <td>Board control, warrant for additional shares</td>
+                        </tr>
+                        <tr>
+                            <td>Employees & Investors</td>
+                            <td><strong>47%</strong></td>
+                            <td>$235B</td>
+                            <td>Includes SoftBank, Oracle, MGX and others</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="network" class="tab-content">
+            <div class="network-container">
+                <div class="card-header">
+                    <div class="card-title">Investment Network Visualization</div>
+                    <span class="badge badge-primary">Interactive</span>
+                </div>
+                <svg id="network-graph"></svg>
+            </div>
+
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-title" style="margin-bottom: 20px;">📈 Investment Growth Charts</div>
+                <div class="grid grid-2">
+                    <div>
+                        <h4 style="font-size: 1rem; margin-bottom: 12px; color: var(--color-cyber-blue);">AI Company Valuations (2024 vs 2025)</h4>
+                        <canvas id="valuationChart" style="max-height: 300px;"></canvas>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 1rem; margin-bottom: 12px; color: var(--color-cyber-blue);">Investment Distribution by Company</h4>
+                        <canvas id="investmentChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+                <div class="grid grid-2" style="margin-top: 24px;">
+                    <div>
+                        <h4 style="font-size: 1rem; margin-bottom: 12px; color: var(--color-cyber-blue);">Infrastructure Capacity (GW)</h4>
+                        <canvas id="capacityChart" style="max-height: 300px;"></canvas>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 1rem; margin-bottom: 12px; color: var(--color-cyber-blue);">Revenue Growth Projections (2025-2027)</h4>
+                        <canvas id="revenueChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-title" style="margin-bottom: 16px;">Key Partnerships</div>
+                    <div style="margin-bottom: 12px;">
+                        <strong>Microsoft ↔ OpenAI</strong>
+                        <div style="font-size: 0.9rem; color: var(--color-text-secondary);">
+                            • $13.8B investment<br>
+                            • 27% stake in OpenAI<br>
+                            • Exclusive Azure API rights until AGI<br>
+                            • +$250B additional Azure purchases
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <strong>Oracle ↔ OpenAI</strong>
+                        <div style="font-size: 0.9rem; color: var(--color-text-secondary);">
+                            • $300B cloud services contract<br>
+                            • 4.5 GW data center capacity<br>
+                            • Stargate Project ($500B infrastructure)
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <strong>Google ↔ Anthropic</strong>
+                        <div style="font-size: 0.9rem; color: var(--color-text-secondary);">
+                            • $3B investment<br>
+                            • 1M TPU chips (tens of billions contract)<br>
+                            • Google profit: $10.7B
+                        </div>
+                    </div>
+                    <div>
+                        <strong>Amazon ↔ Anthropic</strong>
+                        <div style="font-size: 0.9rem; color: var(--color-text-secondary);">
+                            • $8B investment<br>
+                            • AWS primary cloud provider<br>
+                            • Amazon profit: $9.5B
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title" style="margin-bottom: 16px;">Capital Flow Cycle</div>
+                    <div style="background: var(--color-bg-1); padding: 16px; border-radius: 8px; margin-bottom: 12px;">
+                        <div style="font-weight: 600; margin-bottom: 8px;">🔄 Nvidia → OpenAI → Oracle → Nvidia</div>
+                        <div style="font-size: 0.9rem;">
+                            1. Nvidia invests $100B in OpenAI<br>
+                            2. OpenAI pays Oracle $60B/year<br>
+                            3. Oracle buys Nvidia chips for $40B<br>
+                            4. Nvidia receives revenue from sales
+                        </div>
+                    </div>
+                    <div style="background: var(--color-bg-3); padding: 16px; border-radius: 8px;">
+                        <div style="font-weight: 600; margin-bottom: 8px;">💡 Strategic Significance</div>
+                        <div style="font-size: 0.9rem;">
+                            An ecosystem of mutual dependencies is created where each participant simultaneously serves as customer, supplier, and/or investor to other participants.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="dependencies" class="tab-content">
+            <div class="card">
+                <div class="card-title" style="margin-bottom: 16px;">Dependency & Risk Analysis</div>
+                
+                <div style="margin-bottom: 24px;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 12px;">Oracle — Dependency on OpenAI</h3>
+                    <p style="margin-bottom: 8px; color: var(--color-text-secondary);">
+                        OpenAI's $300B contract represents a significant portion of Oracle's projected revenue:
+                    </p>
+                    <div class="dependency-bar">
+                        <div class="dependency-fill" style="width: 65%;">~65% of projected OCI revenue</div>
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--color-text-secondary);">
+                        • Oracle projects $144B OCI revenue by 2030<br>
+                        • OpenAI contract: $60B/year (2027-2031)<br>
+                        • <span class="highlight">Risk:</span> If OpenAI fails to achieve profitability or goes bankrupt, Oracle loses primary growth driver
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 12px;">OpenAI — Infrastructure Commitments</h3>
+                    <p style="margin-bottom: 8px; color: var(--color-text-secondary);">
+                        Total OpenAI infrastructure contracts (2025-2035):
+                    </p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Partner</th>
+                                <th>Amount</th>
+                                <th>Period</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Oracle</td>
+                                <td>$300B</td>
+                                <td>2027-2031 (5 years)</td>
+                                <td>Cloud infrastructure</td>
+                            </tr>
+                            <tr>
+                                <td>Microsoft Azure</td>
+                                <td>$250B</td>
+                                <td>2025-2030 (6 years)</td>
+                                <td>Cloud services</td>
+                            </tr>
+                            <tr>
+                                <td>Nvidia</td>
+                                <td>$100B+</td>
+                                <td>2026+ (multi-year)</td>
+                                <td>AI chips (10 GW)</td>
+                            </tr>
+                            <tr>
+                                <td>AMD</td>
+                                <td>~$60B</td>
+                                <td>2026+ (multi-year)</td>
+                                <td>AI chips (6 GW)</td>
+                            </tr>
+                            <tr>
+                                <td>Broadcom</td>
+                                <td>~$390B</td>
+                                <td>Long-term</td>
+                                <td>Custom chips</td>
+                            </tr>
+                            <tr style="background: var(--color-bg-2);">
+                                <td><strong>TOTAL</strong></td>
+                                <td><strong>~$1.09T+</strong></td>
+                                <td>2025-2035</td>
+                                <td>All commitments</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 12px; font-size: 0.9rem; color: var(--color-text-secondary);">
+                        <span class="highlight">Critical risk:</span> OpenAI generates ~$10B annual revenue (2025) but has >$100B/year commitments. Company must achieve profitability by 2029 to fulfill contracts.
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 12px;">Microsoft — Dependency on OpenAI</h3>
+                    <div class="dependency-bar">
+                        <div class="dependency-fill" style="width: 55%;">~55% of Azure AI growth</div>
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--color-text-secondary); margin-top: 8px;">
+                        • Microsoft Azure AI revenue: $13B/year (2025)<br>
+                        • 35% growth driven by OpenAI integration<br>
+                        • Exclusive API rights until AGI<br>
+                        • <span class="highlight">Risk:</span> Loss of exclusivity upon achieving AGI
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 12px;">Anthropic — Investor Dependency</h3>
+                    <div class="dependency-bar">
+                        <div class="dependency-fill" style="width: 75%;">Google Cloud + AWS infrastructure</div>
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--color-text-secondary); margin-top: 8px;">
+                        • Google provides 1M TPU chips (2026+)<br>
+                        • AWS primary cloud provider<br>
+                        • Complete reliance on investor infrastructure<br>
+                        • <span class="highlight">Advantage:</span> Diversification between two providers reduces risk
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-2" style="margin-top: 16px;">
+                <div class="card">
+                    <div class="card-title" style="margin-bottom: 12px;">⚠️ Key Risks</div>
+                    <div style="font-size: 0.9rem; line-height: 1.6;">
+                        <strong>1. AI Investment Bubble</strong><br>
+                        Contracts built on assumption of exponential AI demand growth<br><br>
+                        
+                        <strong>2. Insufficient OpenAI Revenue</strong><br>
+                        $10B revenue vs $100B+ annual commitments<br><br>
+                        
+                        <strong>3. Oracle Single-Client Dependency</strong><br>
+                        65% of projected OCI revenue from OpenAI<br><br>
+                        
+                        <strong>4. Competition</strong><br>
+                        Anthropic, Google Gemini, Meta LLaMA growing rapidly
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title" style="margin-bottom: 12px;">✅ Stability Factors</div>
+                    <div style="font-size: 0.9rem; line-height: 1.6;">
+                        <strong>1. Partner Diversification</strong><br>
+                        OpenAI uses Oracle, Microsoft, Nvidia, AMD<br><br>
+                        
+                        <strong>2. Strategic Alliances</strong><br>
+                        Microsoft open to Anthropic, Meta models<br><br>
+                        
+                        <strong>3. Anthropic Revenue Growth</strong><br>
+                        Forecast: $34.5B by 2027 (doubling in 2025)<br><br>
+                        
+                        <strong>4. Global AI Demand</strong><br>
+                        $375B market in 2025, $500B in 2026
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="deals" class="tab-content">
+            <div class="card">
+                <div class="card-title" style="margin-bottom: 16px;">Timeline of Key Deals</div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">2019</div>
+                        <div class="timeline-content">
+                            <strong>Microsoft ← OpenAI:</strong> First $1B investment, partnership begins
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">2021</div>
+                        <div class="timeline-content">
+                            <strong>Anthropic founded</strong> by former OpenAI employees
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">September 2023</div>
+                        <div class="timeline-content">
+                            <strong>Amazon → Anthropic:</strong> $1.25B investment, AWS partnership
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">March 2024</div>
+                        <div class="timeline-content">
+                            <strong>Amazon → Anthropic:</strong> Additional $2.75B (total $4B)
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">June 2024</div>
+                        <div class="timeline-content">
+                            <strong>Oracle ↔ OpenAI:</strong> Partnership announcement, Azure expansion via OCI
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">November 2024</div>
+                        <div class="timeline-content">
+                            <strong>Amazon → Anthropic:</strong> Another $4B (total $8B)
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">January 2025</div>
+                        <div class="timeline-content">
+                            <strong>Stargate Project:</strong> $500B infrastructure initiative (SoftBank, OpenAI, Oracle, MGX)
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">September 2025</div>
+                        <div class="timeline-content">
+                            <strong>Oracle ↔ OpenAI:</strong> $300B 5-year contract (starts 2027)<br>
+                            <strong>Anthropic Series F:</strong> $13B raised, $183B valuation
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">October 2025</div>
+                        <div class="timeline-content">
+                            <strong>OpenAI → AMD:</strong> 6 GW contract, warrant for 160M shares (~10%)<br>
+                            <strong>Nvidia → OpenAI:</strong> $100B investment, 10 GW supply<br>
+                            <strong>Google → Anthropic:</strong> 1M TPU chips (contract expansion)<br>
+                            <strong>OpenAI restructuring:</strong> Transition to PBC, $500B valuation
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">November 2025</div>
+                        <div class="timeline-content">
+                            <strong>Microsoft ↔ Anthropic:</strong> $5B Microsoft investment<br>
+                            <strong>Nvidia → Anthropic:</strong> $10B investment<br>
+                            <strong>Anthropic new valuation:</strong> ~$350B
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 16px;">
+                <div class="card-title" style="margin-bottom: 16px;">Subsidiaries & Corporate Structure</div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h4 style="font-size: 1rem; margin-bottom: 8px;">OpenAI Structure (2025)</h4>
+                    <div style="background: var(--color-bg-1); padding: 16px; border-radius: 8px; font-size: 0.9rem;">
+                        <strong>OpenAI Foundation</strong> (non-profit)<br>
+                        └── <strong>OpenAI Group PBC</strong> (commercial, public benefit corporation)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;├── OpenAI LP (operating company)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;├── OpenAI OpCo LLC (technology development)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;└── OpenAI Global LLC (international operations)
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h4 style="font-size: 1rem; margin-bottom: 8px;">Microsoft AI Assets</h4>
+                    <div style="background: var(--color-bg-3); padding: 16px; border-radius: 8px; font-size: 0.9rem;">
+                        • 27% stake in OpenAI Group PBC<br>
+                        • Exclusive rights to OpenAI models via Azure<br>
+                        • Proprietary models: Phi-3, Phi-4<br>
+                        • Partnerships: Anthropic, Meta (LLaMA)<br>
+                        • Azure AI Platform (core product)
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h4 style="font-size: 1rem; margin-bottom: 8px;">Google (Alphabet) AI Assets</h4>
+                    <div style="background: var(--color-bg-5); padding: 16px; border-radius: 8px; font-size: 0.9rem;">
+                        • Stake in Anthropic (~$3B investment)<br>
+                        • Google DeepMind (proprietary development)<br>
+                        • Google AI (research division)<br>
+                        • Google Cloud AI Platform<br>
+                        • Gemini models (GPT competitor)
+                    </div>
+                </div>
+
+                <div>
+                    <h4 style="font-size: 1rem; margin-bottom: 8px;">Amazon AI Assets</h4>
+                    <div style="background: var(--color-bg-2); padding: 16px; border-radius: 8px; font-size: 0.9rem;">
+                        • Stake in Anthropic ($8B investment)<br>
+                        • AWS Bedrock (AI platform)<br>
+                        • Amazon Q (enterprise AI assistant)<br>
+                        • Trainium & Inferentia chips (proprietary development)<br>
+                        • Alexa AI (consumer product)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="sources-section">
+        <div class="sources-title">📚 Data Sources</div>
+        <div class="source-item">
+            [1] Oracle Corporation. (2024). "Oracle Announces Fiscal 2024 Fourth Quarter and Fiscal Full Year Financial Results". <a href="https://investor.oracle.com/investor-news/news-details/2024/Oracle-Announces-Fiscal-2024-Fourth-Quarter-and-Fiscal-Full-Year-Financial-Results/default.aspx" target="_blank">investor.oracle.com</a>
+        </div>
+        <div class="source-item">
+            [2] OpenAI. (2025). "AMD and OpenAI announce strategic partnership to deploy advanced AI solutions". <a href="https://openai.com/index/openai-amd-strategic-partnership/" target="_blank">openai.com</a>
+        </div>
+        <div class="source-item">
+            [3] OpenAI. (2025). "Announcing The Stargate Project". <a href="https://openai.com/index/announcing-the-stargate-project/" target="_blank">openai.com</a>
+        </div>
+        <div class="source-item">
+            [4] OpenAI. (2025). "The next chapter of the Microsoft–OpenAI partnership". <a href="https://openai.com/index/next-chapter-of-microsoft-openai-partnership/" target="_blank">openai.com</a>
+        </div>
+        <div class="source-item">
+            [5] TrendingTopics. (2025). "OpenAI: Microsoft now holds a 27% stake in the ChatGPT maker". <a href="https://www.trendingtopics.eu/openai-microsoft-now-holds-a-27-stake-in-the-chatgpt-maker-with-shares-worth-135-billion/" target="_blank">trendingtopics.eu</a>
+        </div>
+        <div class="source-item">
+            [6] Anthropic. (2025). "Anthropic raises $13B Series F at $183B post-money valuation". <a href="https://www.anthropic.com/news/anthropic-raises-series-f-at-usd183b-post-money-valuation" target="_blank">anthropic.com</a>
+        </div>
+        <div class="source-item">
+            [7] CNBC. (2025). "Anthropic valued in range of $350 billion following Microsoft, Nvidia investments". <a href="https://www.cnbc.com/2025/11/18/anthropic-ai-azure-microsoft-nvidia.html" target="_blank">cnbc.com</a>
+        </div>
+        <div class="source-item">
+            [8] Reuters. (2025). "From OpenAI to Google, firms channel billions into AI infrastructure". <a href="https://www.reuters.com/business/autos-transportation/companies-pouring-billions-advance-ai-infrastructure-2025-10-06/" target="_blank">reuters.com</a>
+        </div>
+        <div class="source-item">
+            [9] The New York Times. (2025). "OpenAI Agrees to Use Computer Chips From AMD". <a href="https://www.nytimes.com/2025/10/06/technology/openai-amd-chips.html" target="_blank">nytimes.com</a>
+        </div>
+        <div class="source-item">
+            [10] Oracle News. (2024). "OpenAI Selects Oracle Cloud Infrastructure to Extend Microsoft Azure AI Platform". <a href="https://www.oracle.com/apac/news/announcement/openai-selects-oracle-cloud-infrastructure-to-extend-microsoft-azure-ai-platform-2024-06-10/" target="_blank">oracle.com</a>
+        </div>
+        <div class="source-item">
+            [11] LinkedIn News. (2025). "Oracle and OpenAI ink $300B deal". <a href="https://www.linkedin.com/news/story/oracle-and-openai-ink-300b-deal-6569964/" target="_blank">linkedin.com</a>
+        </div>
+        <div class="source-item">
+            [12] Tom Tunguz. (2025). "OpenAI's $1 Trillion Infrastructure Spend". <a href="https://tomtunguz.com/openai-hardware-spending-2025-2035/" target="_blank">tomtunguz.com</a>
+        </div>
+        <div class="source-item">
+            [13] Economic Times. (2025). "Google and Amazon earn billions from AI startup Anthropic investments". <a href="https://economictimes.indiatimes.com/news/international/us/are-you-missing-the-hidden-ai-goldmine-powering-google-and-amazons-biggest-2025-investment-boom/articleshow/115008513.cms" target="_blank">economictimes.com</a>
+        </div>
+        <div class="source-item">
+            [14] TestDevLab. (2025). "Anthropic Expands Google AI Chip Deal amid Rapid Growth". <a href="https://www.testdevlab.com/blog/anthropic-extends-deal-for-google-ai-chips" target="_blank">testdevlab.com</a>
+        </div>
+        <div class="source-item">
+            [15] Fierce Network. (2025). "Encyclopedia of AI deals". <a href="https://www.fierce-network.com/cloud/fierce-networks-encyclopedia-ai-deals" target="_blank">fierce-network.com</a>
+        </div>
+        <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(0, 212, 255, 0.2); color: var(--color-text-secondary); font-size: 0.85rem;">
+            <strong>Methodology:</strong> Data compiled from public sources, company press releases, financial reports, and news agencies. All amounts in USD. Estimates and forecasts based on public information as of November 2025.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Initialize charts when overview tab is active
+        let chartsInitialized = false;
+
+        function initCharts() {
+            if (chartsInitialized) return;
+            chartsInitialized = true;
+
+            // Chart.js global defaults
+            Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--color-text-secondary');
+            Chart.defaults.font.family = 'Rajdhani, sans-serif';
+
+            // Valuation Chart
+            const valuationCtx = document.getElementById('valuationChart').getContext('2d');
+            new Chart(valuationCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['OpenAI', 'Anthropic'],
+                    datasets: [{
+                        label: '2024 Valuation ($B)',
+                        data: [80, 18],
+                        backgroundColor: 'rgba(157, 78, 221, 0.6)',
+                        borderColor: 'rgba(157, 78, 221, 1)',
+                        borderWidth: 2
+                    }, {
+                        label: '2025 Valuation ($B)',
+                        data: [500, 350],
+                        backgroundColor: 'rgba(0, 212, 255, 0.6)',
+                        borderColor: 'rgba(0, 212, 255, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: true, position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0, 212, 255, 0.1)' } },
+                        x: { grid: { color: 'rgba(0, 212, 255, 0.1)' } }
+                    }
+                }
+            });
+
+            // Investment Distribution Chart
+            const investmentCtx = document.getElementById('investmentChart').getContext('2d');
+            new Chart(investmentCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Microsoft → OpenAI', 'Oracle → OpenAI', 'Nvidia → OpenAI', 'AMD → OpenAI', 'Amazon → Anthropic', 'Google → Anthropic', 'Other'],
+                    datasets: [{
+                        data: [135, 300, 100, 60, 17, 15, 50],
+                        backgroundColor: [
+                            'rgba(0, 164, 239, 0.8)',
+                            'rgba(248, 0, 0, 0.8)',
+                            'rgba(118, 185, 0, 0.8)',
+                            'rgba(237, 28, 36, 0.8)',
+                            'rgba(255, 153, 0, 0.8)',
+                            'rgba(66, 133, 244, 0.8)',
+                            'rgba(157, 78, 221, 0.8)'
+                        ],
+                        borderColor: 'rgba(0, 212, 255, 0.3)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: true, position: 'right' }
+                    }
+                }
+            });
+
+            // Capacity Chart
+            const capacityCtx = document.getElementById('capacityChart').getContext('2d');
+            new Chart(capacityCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['OpenAI (Nvidia)', 'OpenAI (AMD)', 'Anthropic (Google TPU)'],
+                    datasets: [{
+                        label: 'Infrastructure Capacity (GW)',
+                        data: [10, 6, 3],
+                        backgroundColor: [
+                            'rgba(118, 185, 0, 0.6)',
+                            'rgba(237, 28, 36, 0.6)',
+                            'rgba(66, 133, 244, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(118, 185, 0, 1)',
+                            'rgba(237, 28, 36, 1)',
+                            'rgba(66, 133, 244, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: 'rgba(0, 212, 255, 0.1)' } },
+                        y: { grid: { color: 'rgba(0, 212, 255, 0.1)' } }
+                    }
+                }
+            });
+
+            // Revenue Growth Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['2025', '2026', '2027'],
+                    datasets: [{
+                        label: 'OpenAI Revenue ($B)',
+                        data: [10, 20, 35],
+                        borderColor: 'rgba(16, 163, 127, 1)',
+                        backgroundColor: 'rgba(16, 163, 127, 0.2)',
+                        tension: 0.4,
+                        fill: true,
+                        borderWidth: 3
+                    }, {
+                        label: 'Anthropic Revenue ($B)',
+                        data: [3, 15, 34.5],
+                        borderColor: 'rgba(212, 165, 116, 1)',
+                        backgroundColor: 'rgba(212, 165, 116, 0.2)',
+                        tension: 0.4,
+                        fill: true,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: true, position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0, 212, 255, 0.1)' } },
+                        x: { grid: { color: 'rgba(0, 212, 255, 0.1)' } }
+                    }
+                }
+            });
+        }
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Initialize charts if overview tab is selected
+            if (tabName === 'overview') {
+                setTimeout(initCharts, 100);
+            }
+            
+            // Draw network graph if network tab is selected
+            if (tabName === 'network') {
+                drawNetwork();
+            }
+        }
+
+        function drawNetwork() {
+            const svg = document.getElementById('network-graph');
+            const width = svg.clientWidth;
+            const height = 600;
+            
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            svg.innerHTML = ''; // Clear existing content
+
+            // Define nodes with sizes proportional to investment amounts
+            const nodes = [
+                { id: 'openai', x: width/2, y: height/2, label: 'OpenAI', color: '#10a37f', size: 120, value: '$500B' },
+                { id: 'microsoft', x: width/2 - 200, y: height/2 - 150, label: 'Microsoft', color: '#00a4ef', size: 95, value: '$135B' },
+                { id: 'oracle', x: width/2 + 200, y: height/2 - 150, label: 'Oracle', color: '#f80000', size: 110, value: '$300B' },
+                { id: 'nvidia', x: width/2 - 250, y: height/2 + 100, label: 'Nvidia', color: '#76b900', size: 100, value: '$100B' },
+                { id: 'amd', x: width/2 + 250, y: height/2 + 100, label: 'AMD', color: '#ed1c24', size: 75, value: '$60B' },
+                { id: 'anthropic', x: width/2, y: height/2 + 250, label: 'Anthropic', color: '#d4a574', size: 110, value: '$350B' },
+                { id: 'google', x: width/2 - 150, y: height/2 + 250, label: 'Google', color: '#4285f4', size: 80, value: '$15B' },
+                { id: 'amazon', x: width/2 + 150, y: height/2 + 250, label: 'Amazon', color: '#ff9900', size: 80, value: '$17B' }
+            ];
+
+            // Define connections
+            const connections = [
+                { from: 'microsoft', to: 'openai', label: '$13.8B\n27%', strong: true },
+                { from: 'oracle', to: 'openai', label: '$300B\nконтракт', strong: true },
+                { from: 'nvidia', to: 'openai', label: '$100B', strong: true },
+                { from: 'amd', to: 'openai', label: '6GW\n10% доля', strong: false },
+                { from: 'google', to: 'anthropic', label: '$3B\n1M TPU', strong: true },
+                { from: 'amazon', to: 'anthropic', label: '$8B\nAWS', strong: true },
+                { from: 'nvidia', to: 'oracle', label: '2M чипов\n$40B', strong: false },
+                { from: 'microsoft', to: 'anthropic', label: '$5B', strong: false }
+            ];
+
+            // Draw connections
+            connections.forEach(conn => {
+                const fromNode = nodes.find(n => n.id === conn.from);
+                const toNode = nodes.find(n => n.id === conn.to);
+                
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', fromNode.x);
+                line.setAttribute('y1', fromNode.y);
+                line.setAttribute('x2', toNode.x);
+                line.setAttribute('y2', toNode.y);
+                line.setAttribute('class', conn.strong ? 'connection-line strong' : 'connection-line');
+                svg.appendChild(line);
+
+                // Add label
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', (fromNode.x + toNode.x) / 2);
+                text.setAttribute('y', (fromNode.y + toNode.y) / 2);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '11');
+                text.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--color-text-secondary'));
+                text.setAttribute('font-weight', '600');
+                
+                const lines = conn.label.split('\n');
+                lines.forEach((line, i) => {
+                    const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+                    tspan.setAttribute('x', (fromNode.x + toNode.x) / 2);
+                    tspan.setAttribute('dy', i === 0 ? 0 : 12);
+                    tspan.textContent = line;
+                    text.appendChild(tspan);
+                });
+                
+                svg.appendChild(text);
+            });
+
+            // Draw nodes
+            nodes.forEach(node => {
+                const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                group.setAttribute('class', 'company-node');
+                
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x);
+                circle.setAttribute('cy', node.y);
+                circle.setAttribute('r', node.size / 2);
+                circle.setAttribute('fill', node.color);
+                circle.setAttribute('opacity', '0.9');
+                
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', node.x);
+                text.setAttribute('y', node.y);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', 'white');
+                text.setAttribute('font-weight', 'bold');
+                text.setAttribute('font-size', '14');
+                text.textContent = node.label;
+                
+                const valueText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                valueText.setAttribute('x', node.x);
+                valueText.setAttribute('y', node.y + 18);
+                valueText.setAttribute('text-anchor', 'middle');
+                valueText.setAttribute('fill', 'white');
+                valueText.setAttribute('font-weight', '600');
+                valueText.setAttribute('font-size', '11');
+                valueText.setAttribute('opacity', '0.9');
+                valueText.textContent = node.value;
+                
+                group.appendChild(circle);
+                group.appendChild(text);
+                group.appendChild(valueText);
+                svg.appendChild(group);
+            });
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            const overviewTab = document.getElementById('overview');
+            const networkTab = document.getElementById('network');
+            
+            if (overviewTab.classList.contains('active')) {
+                setTimeout(initCharts, 100);
+            }
+            
+            if (networkTab.classList.contains('active')) {
+                drawNetwork();
+            }
+        });
+
+        // Redraw on window resize
+        window.addEventListener('resize', () => {
+            if (document.getElementById('network').classList.contains('active')) {
+                drawNetwork();
+            }
+        });
+    </script>
+</body>
+</html>
